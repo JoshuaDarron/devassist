@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevAssist Demo Page</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 4px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    button:hover {
+      background: #0056b3;
+    }
+    
+    .hidden-button {
+      display: none;
+      z-index: -1;
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    .error {
+      color: #d32f2f;
+      padding: 10px;
+      background: #ffebee;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+    
+    .success {
+      color: #388e3c;
+      padding: 10px;
+      background: #e8f5e9;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+    
+    #output {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>DevAssist Demo Page</h1>
+  
+  <div class="card">
+    <h2>Test Scenarios</h2>
+    <p>This page contains various issues for DevAssist to analyze:</p>
+    <ul>
+      <li>Console errors and warnings</li>
+      <li>Network request failures</li>
+      <li>Hidden/invisible elements</li>
+      <li>Performance issues</li>
+      <li>JavaScript exceptions</li>
+    </ul>
+  </div>
+  
+  <div class="card">
+    <h2>Actions</h2>
+    <button onclick="causeConsoleError()">Trigger Console Error</button>
+    <button onclick="causeNetworkError()">Trigger Network Error</button>
+    <button onclick="causeException()">Trigger Exception</button>
+    <button onclick="slowOperation()">Slow Operation</button>
+    <button onclick="multipleErrors()">Multiple Errors</button>
+    <button class="hidden-button">Hidden Button</button>
+    
+    <div id="output"></div>
+  </div>
+  
+  <div class="card">
+    <h2>DevAssist Test Queries</h2>
+    <p>Try asking DevAssist:</p>
+    <ul>
+      <li>"What errors do I have on this page?"</li>
+      <li>"Why is my API request failing?"</li>
+      <li>"Why is the Hidden Button not visible?"</li>
+      <li>"Analyze page performance"</li>
+      <li>"Fix the console errors"</li>
+    </ul>
+  </div>
+  
+  <script>
+    // Initial errors on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('Page loaded successfully');
+      console.warn('Warning: This is a demo page with intentional errors');
+      
+      // Cause an immediate error
+      setTimeout(() => {
+        console.error('Failed to initialize user session');
+      }, 100);
+      
+      // Failed network request
+      setTimeout(() => {
+        fetch('/api/users')
+          .then(res => {
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+            return res.json();
+          })
+          .catch(err => {
+            console.error('Network request failed:', err.message);
+            showOutput('Network Error: /api/users endpoint not found', 'error');
+          });
+      }, 500);
+    });
+    
+    function showOutput(message, type = 'success') {
+      const output = document.getElementById('output');
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = message;
+      output.appendChild(div);
+      
+      setTimeout(() => {
+        div.remove();
+      }, 5000);
+    }
+    
+    function causeConsoleError() {
+      console.error('User triggered console error at ' + new Date().toISOString());
+      showOutput('Console error triggered', 'error');
+    }
+    
+    function causeNetworkError() {
+      fetch('/api/invalid-endpoint')
+        .then(res => {
+          if (!res.ok) throw new Error('Server returned ' + res.status);
+          return res.json();
+        })
+        .catch(err => {
+          console.error('Network error:', err.message);
+          showOutput('Network request failed: ' + err.message, 'error');
+        });
+    }
+    
+    function causeException() {
+      try {
+        const nullObject = null;
+        // This will throw a TypeError
+        console.log(nullObject.property);
+      } catch (error) {
+        console.error('Caught exception:', error);
+        showOutput('Exception thrown: ' + error.message, 'error');
+      }
+    }
+    
+    function slowOperation() {
+      console.log('Starting slow operation...');
+      const start = performance.now();
+      
+      // Simulate heavy computation
+      let result = 0;
+      for (let i = 0; i < 100000000; i++) {
+        result += Math.sqrt(i);
+      }
+      
+      const duration = performance.now() - start;
+      console.warn(`Slow operation completed in ${duration.toFixed(2)}ms`);
+      showOutput(`Slow operation took ${duration.toFixed(2)}ms`, 'error');
+    }
+    
+    function multipleErrors() {
+      console.error('Error 1: Authentication failed');
+      console.error('Error 2: Database connection lost');
+      console.warn('Warning: Retrying connection...');
+      console.error('Error 3: Retry limit exceeded');
+      
+      // Failed CORS request
+      fetch('https://example.com/api/data')
+        .catch(err => {
+          console.error('CORS error:', err.message);
+        });
+      
+      showOutput('Multiple errors triggered - check console', 'error');
+    }
+    
+    // Unhandled promise rejection
+    setTimeout(() => {
+      Promise.reject(new Error('Unhandled promise rejection example'));
+    }, 2000);
+    
+    // Memory leak simulation (commented out by default)
+    // let leakyArray = [];
+    // setInterval(() => {
+    //   leakyArray.push(new Array(1000000));
+    // }, 1000);
+  </script>
+</body>
+</html>

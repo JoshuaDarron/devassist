@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "DevAssist - AI DevTools Assistant",
+  "version": "1.0.0",
+  "description": "AI-powered DevTools assistant with MCP orchestration for debugging and development",
+  "minimum_chrome_version": "122",
+  "devtools_page": "devtools.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "optional_permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "DevAssist - Open DevTools to use"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
